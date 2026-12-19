@@ -12,6 +12,7 @@
 
 - Windows 10 1809+；提供 **x64、ARM64** 的 ZIP 和 EXE，不提供 MyGo x86。原 WinUI 版继续提供 x86/x64/ARM64。
 - 使用完整软件包，以管理员身份运行 `Win-XinAi-De-Tools-MyGo.exe`。不要单独复制 EXE：`engine/` 是必须保留的自包含 .NET 10 系统服务引擎，无需另装 .NET。
+- v1.13.0 请同时升级前端和引擎。在“设置与关于”打开 Windows 更新，在“WSL 管理”中更新 WSL。详见[安全更新](SECURITY-UPDATES.md)。
 - 安装目录、AppId、桌面/开始菜单快捷方式与原版独立。两个快捷方式选项默认均勾选，安装完成后的“立即启动”单独选择；取消立即启动不会丢失入口。
 - 界面设置：`%LOCALAPPDATA%\Win-XinAi-De-Tools-MyGo\preferences.json`；启动日志在同目录 `startup.log`。卸载/重装不会删除原版入口。
 - **系统配置不是两份**：两版管理同一台电脑的网络、防火墙、Hyper-V、WSL、SMB；审计日志与网络备份共用原版数据目录。不要同时进行冲突的系统修改。两版 HTTP 服务不能占用同一端口。
@@ -42,9 +43,12 @@ dotnet publish engine/Win-XinAi-De-Tools.Engine.csproj -c Release -r win-x64 --s
 cd mygo
 go test -tags=mygo_noinspector ./...
 go vet -tags=mygo_noinspector ./...
+go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
 go run ./cmd/resources -arch amd64
 $env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
+govulncheck -tags=mygo_noinspector ./...
 go build -tags=mygo_noinspector -trimpath -ldflags='-s -w -H=windowsgui -X github.com/egoist/mygo.production=1 -X github.com/egoist/mygo.packageIdentifier=com.logdns.winxinai.mygo -X github.com/egoist/mygo.packageName=Win-XinAi-De-Tools-MyGo -X github.com/egoist/mygo.packageVersion=1.13.0' -o ../artifacts/mygo-portable/win-x64/Win-XinAi-De-Tools-MyGo.exe .
+govulncheck -mode=binary ../artifacts/mygo-portable/win-x64/Win-XinAi-De-Tools-MyGo.exe
 cd ..
 Copy-Item Assets artifacts/mygo-portable/win-x64/Assets -Recurse
 ```
@@ -56,6 +60,8 @@ CI 的填充数据原生控件测试覆盖 12 页 × 2 语言 × 2 主题 × 3 �
 引擎控制通道仅使用父子进程私有标准输入/输出管道、串行的固定操作白名单，不额外监听 TCP 或命名管道；主动启动的 HTTP 文件服务仍会监听所选端口。`confirmed` 是同权限 GUI 的交互约定，不是隔离其他管理员的安全边界。一般操作最多等待 5 分钟，WSL 长操作 1 小时；超时中止引擎可能留下已执行修改或临时 HTTP 防火墙规则，须在本机检查清理。
 
 ## English
+
+Update the frontend and bundled engine together. Open Windows Update from Settings & about, then update WSL separately from WSL Manager if installed. See [security updates](SECURITY-UPDATES.md).
 
 A separately installed, native Go/MyGo Windows edition, not a WebView wrapper. It preserves the WinUI release and shares its .NET system services through private inherited stdio pipes. Both processes run as the same administrator; the confirmation flag is a UI contract, not an authentication boundary.
 
