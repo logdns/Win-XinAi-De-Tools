@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 8.0.x
+          global-json-file: global.json
       - name: Verify release version
         if: github.ref_type == 'tag'
         shell: pwsh
@@ -44,12 +44,19 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test Rust WSL helper
         run: cargo test --locked --manifest-path native/wsl-helper-rust/Cargo.toml
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: native/wsl-helper-go/go.mod
+          cache: false
       - name: Test Go WSL helper
         working-directory: native/wsl-helper-go
         run: go test ./...
+      - name: Audit Go WSL helper
+        working-directory: native/wsl-helper-go
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
   build:
     needs: [test, native-helpers]
@@ -69,16 +76,18 @@ jobs:
             platform: ARM64
             installer_arch: arm64
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 8.0.x
+          global-json-file: global.json
       - name: Restore
         run: dotnet restore Win-XinAi-De-Tools.csproj --runtime ${{ matrix.rid }} -p:Platform=${{ matrix.platform }} -p:WindowsPackageType=None
       - name: Audit direct and transitive dependencies
         shell: pwsh
+        env:
+          Platform: ${{ matrix.platform }}
         run: |
-          dotnet list Win-XinAi-De-Tools.csproj package --vulnerable --include-transitive --format json > dependency-audit.json
+          dotnet list Win-XinAi-De-Tools.csproj package --no-restore --vulnerable --include-transitive --format json > dependency-audit.json
           if ($LASTEXITCODE -ne 0) { throw "NuGet audit failed." }
           $audit = Get-Content dependency-audit.json -Raw | ConvertFrom-Json
           foreach ($project in $audit.projects) {
@@ -135,7 +144,7 @@ jobs:
           matches Settings > System > About > System type.
           "@
           Set-Content -Path "$publishDirectory\README.txt" -Value $instructions -Encoding UTF8
-          Copy-Item docs/NETWORK-RESET.md,docs/HYPER-V.md,docs/INSTALLATION.md,docs/MYGO.md $publishDirectory
+          Copy-Item docs/NETWORK-RESET.md,docs/HYPER-V.md,docs/INSTALLATION.md,docs/MYGO.md,docs/SECURITY-UPDATES.md $publishDirectory
       - name: Smoke test packaged application startup
         if: matrix.rid == 'win-x64'
         shell: pwsh
@@ -256,7 +265,7 @@ jobs:
         run: ./scripts/ui-smoke.ps1 -Executable artifacts/portable/win-x64/Win-XinAi-De-Tools.exe
       - name: Upload UI verification screenshots and log
         if: always() && matrix.rid == 'win-x64'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-verification
           path: artifacts/ui-smoke
@@ -264,7 +273,7 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path artifacts/portable/${{ matrix.rid }}/* -DestinationPath artifacts/Win-XinAi-De-Tools-${{ matrix.rid }}.zip
       - name: Upload portable artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Win-XinAi-De-Tools-${{ matrix.rid }}
           path: artifacts/Win-XinAi-De-Tools-${{ matrix.rid }}.zip
@@ -287,9 +296,9 @@ jobs:
             platform: ARM64
             installer_arch: arm64
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Download portable build
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Win-XinAi-De-Tools-${{ matrix.rid }}
           path: artifacts/download
@@ -302,6 +311,7 @@ jobs:
           curl.exe --fail --silent --show-error --location `
             https://raw.githubusercontent.com/jrsoftware/issrc/1ae7bf81dc0d2013235dfe4bb0b6f4e4a0b6b25c/Files/Languages/ChineseSimplified.isl `
             --output installer/ChineseSimplified.isl
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash installer/ChineseSimplified.isl).Hash -ne 'e0b0b350e2245f3c5e65586dfe43d574f6e7f06f2261149aba284954b3fc9a8d') { throw 'Installer language integrity check failed.' }
       - name: Build installer
         shell: pwsh
         run: |
@@ -317,12 +327,12 @@ jobs:
         run: ./scripts/installer-smoke.ps1 -Installer artifacts/installer/Win-XinAi-De-Tools-Setup-x64.exe
       - name: Upload installer verification logs
         if: always() && matrix.rid == 'win-x64'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installer-verification
           path: artifacts/installer-smoke
       - name: Upload installer artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Win-XinAi-De-Tools-Setup-${{ matrix.rid }}
           path: artifacts/installer/*.exe
@@ -342,20 +352,25 @@ jobs:
             goarch: arm64
             arch: arm64
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 8.0.x
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+          global-json-file: global.json
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.27.2
+          go-version: 1.27.5
           cache-dependency-path: mygo/go.sum
       - name: Test native MyGo views and safety contracts
         working-directory: mygo
         run: go test -tags=mygo_noinspector ./...
       - name: Audit pinned Go dependencies
         working-directory: mygo
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 -tags=mygo_noinspector ./...
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to install govulncheck.' }
+          $env:GOARCH = '${{ matrix.goarch }}'
+          $env:CGO_ENABLED = '0'
+          govulncheck -tags=mygo_noinspector ./...
       - name: Publish shared service engine
         shell: pwsh
         run: |
@@ -373,6 +388,8 @@ jobs:
           $flags = "-s -w -H=windowsgui -X github.com/egoist/mygo.production=1 -X github.com/egoist/mygo.packageIdentifier=com.logdns.winxinai.mygo -X github.com/egoist/mygo.packageName=Win-XinAi-De-Tools-MyGo -X github.com/egoist/mygo.packageVersion=$version"
           go build -tags=mygo_noinspector -trimpath "-ldflags=$flags" -o ../artifacts/mygo-portable/${{ matrix.rid }}/Win-XinAi-De-Tools-MyGo.exe .
           if ($LASTEXITCODE -ne 0) { throw 'MyGo build failed.' }
+          govulncheck -mode=binary ../artifacts/mygo-portable/${{ matrix.rid }}/Win-XinAi-De-Tools-MyGo.exe
+          if ($LASTEXITCODE -ne 0) { throw 'MyGo binary audit failed.' }
       - name: Include package instructions, app assets and upstream licenses
         shell: pwsh
         run: |
@@ -381,8 +398,10 @@ jobs:
           Copy-Item LICENSE,THIRD-PARTY-NOTICES.md $target
           Copy-Item licenses "$target/licenses" -Recurse
           Copy-Item docs/MYGO.md "$target/README.md"
-          Copy-Item docs/NETWORK-RESET.md,docs/HYPER-V.md,docs/INSTALLATION.md,docs/MYGO.md $target
+          Copy-Item docs/NETWORK-RESET.md,docs/HYPER-V.md,docs/INSTALLATION.md,docs/MYGO.md,docs/SECURITY-UPDATES.md $target
           Push-Location mygo
+          $env:GOARCH = '${{ matrix.goarch }}'
+          $env:CGO_ENABLED = '0'
           python ../scripts/collect-go-licenses.py "../$target"
           if ($LASTEXITCODE -ne 0) { throw 'License collection failed.' }
           Pop-Location
@@ -392,7 +411,7 @@ jobs:
         run: ./scripts/mygo-ui-smoke.ps1 -Executable artifacts/mygo-portable/${{ matrix.rid }}/Win-XinAi-De-Tools-MyGo.exe
       - name: Upload MyGo UI verification
         if: always() && matrix.arch == 'x64'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mygo-ui-verification
           path: artifacts/mygo-ui
@@ -401,7 +420,9 @@ jobs:
         run: Compress-Archive -Path artifacts/mygo-portable/${{ matrix.rid }}/* -DestinationPath artifacts/Win-XinAi-De-Tools-MyGo-${{ matrix.rid }}.zip
       - name: Download installer language
         shell: pwsh
-        run: curl.exe --fail --silent --show-error --location https://raw.githubusercontent.com/jrsoftware/issrc/1ae7bf81dc0d2013235dfe4bb0b6f4e4a0b6b25c/Files/Languages/ChineseSimplified.isl --output installer/ChineseSimplified.isl
+        run: |
+          curl.exe --fail --silent --show-error --location https://raw.githubusercontent.com/jrsoftware/issrc/1ae7bf81dc0d2013235dfe4bb0b6f4e4a0b6b25c/Files/Languages/ChineseSimplified.isl --output installer/ChineseSimplified.isl
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash installer/ChineseSimplified.isl).Hash -ne 'e0b0b350e2245f3c5e65586dfe43d574f6e7f06f2261149aba284954b3fc9a8d') { throw 'Installer language integrity check failed.' }
       - name: Build side-by-side MyGo installer
         shell: pwsh
         run: |
@@ -416,17 +437,17 @@ jobs:
         run: ./scripts/installer-smoke.ps1 -Installer artifacts/mygo-installer/Win-XinAi-De-Tools-MyGo-Setup-x64.exe -Edition MyGo
       - name: Upload MyGo installer verification
         if: always() && matrix.arch == 'x64'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mygo-installer-verification
           path: artifacts/installer-smoke-MyGo
       - name: Upload MyGo portable artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Win-XinAi-De-Tools-MyGo-${{ matrix.rid }}
           path: artifacts/Win-XinAi-De-Tools-MyGo-${{ matrix.rid }}.zip
       - name: Upload MyGo installer artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Win-XinAi-De-Tools-MyGo-Setup-${{ matrix.rid }}
           path: artifacts/mygo-installer/*.exe
@@ -436,17 +457,17 @@ jobs:
     runs-on: windows-11-arm
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 8.0.x
+          global-json-file: global.json
       - name: Verify encoding and shared service contracts on native ARM64
         run: dotnet test Win-XinAi-De-Tools.Tests/Win-XinAi-De-Tools.Tests.csproj --configuration Release
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Win-XinAi-De-Tools-MyGo-win-arm64
           path: artifacts/arm64-portable
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Win-XinAi-De-Tools-MyGo-Setup-win-arm64
           path: artifacts/arm64-installer
@@ -458,7 +479,7 @@ jobs:
       - name: Verify ARM64 installer and interactive Finish launch
         shell: pwsh
         run: ./scripts/installer-smoke.ps1 -Installer artifacts/arm64-installer/Win-XinAi-De-Tools-MyGo-Setup-arm64.exe -Edition MyGo
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: mygo-arm64-verification
@@ -471,19 +492,19 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Win-XinAi-De-Tools-Setup-win-x64
           path: artifacts/parallel-winui
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Win-XinAi-De-Tools-MyGo-Setup-win-x64
           path: artifacts/parallel-mygo
       - name: Verify actual side-by-side installation and independent uninstall
         shell: pwsh
         run: ./scripts/side-by-side-smoke.ps1 -WinUIInstaller artifacts/parallel-winui/Win-XinAi-De-Tools-Setup-x64.exe -MyGoInstaller artifacts/parallel-mygo/Win-XinAi-De-Tools-MyGo-Setup-x64.exe
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: side-by-side-verification
@@ -497,11 +518,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Download build artifacts
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: release-assets
           pattern: Win-XinAi-De-Tools-*
+          merge-multiple: true
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
@@ -510,8 +535,9 @@ jobs:
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($_.Name)"
           }
-          New-Item -ItemType Directory release-assets/checksums | Out-Null
-          $checksums | Set-Content release-assets/checksums/SHA256SUMS.txt -Encoding ascii
+          $checksums | Set-Content release-assets/SHA256SUMS.txt -Encoding ascii
+      - name: Check all ten payloads and embedded runtime versions before publishing
+        run: python scripts/verify-release.py release-assets "$($env:GITHUB_REF_NAME.Substring(1))"
       - name: Publish GitHub release
         shell: pwsh
         env:

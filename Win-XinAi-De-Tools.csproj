@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>PortManager</RootNamespace>
     <AssemblyName>Win-XinAi-De-Tools</AssemblyName>
@@ -19,17 +19,17 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <SatelliteResourceLanguages>en-US;zh-CN;zh-Hans</SatelliteResourceLanguages>
     <LangVersion>latest</LangVersion>
-    <Version>1.12.2</Version>
-    <AssemblyVersion>1.12.2.0</AssemblyVersion>
-    <FileVersion>1.12.2.0</FileVersion>
+    <Version>1.13.0</Version>
+    <AssemblyVersion>1.13.0.0</AssemblyVersion>
+    <FileVersion>1.13.0.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260804001" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.9169" />
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
-    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261208" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 

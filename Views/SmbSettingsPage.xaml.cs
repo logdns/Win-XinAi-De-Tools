@@ -71,13 +71,24 @@ public sealed partial class SmbSettingsPage : Page
 
     private async void SetShareButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_busy) return;
+        var folder = SharePathBox.Text.Trim();
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot, RequestedTheme = ((FrameworkElement)XamlRoot.Content).RequestedTheme,
+            Title = App.Text("Smb_GuestWarningTitle"),
+            Content = $"{folder}\n\n{App.Text("Smb_GuestWarningMessage")}",
+            PrimaryButtonText = App.Text("Smb_SetShare"), CloseButtonText = App.Text("Common_Cancel"),
+            DefaultButton = ContentDialogButton.Close
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         SetBusy(true);
         try
         {
-            await SmbConfigurationService.SetShareAsync(SharePathBox.Text);
-            ShareStatusText.Text = string.Format(App.Text("Smb_ShareSetFormat"), SharePathBox.Text.Trim());
+            await SmbConfigurationService.SetShareAsync(folder);
+            ShareStatusText.Text = string.Format(App.Text("Smb_ShareSetFormat"), folder);
             UpdateAccessAddresses(true, "share");
-            AuditLogService.Record("SetSmbShare", $"Name=share; Path={SharePathBox.Text.Trim()}");
+            AuditLogService.Record("SetSmbShare", $"Name=share; Path={folder}");
         }
         catch (Exception ex) { ShowError(ex.Message); AuditLogService.Record("SetSmbShare", ex.Message, false); }
         finally { SetBusy(false); }

@@ -8,6 +8,37 @@ namespace PortManager.Tests;
 public sealed class PowerShellProcessTests
 {
     [Fact]
+    public void SystemToolsAreResolvedWithoutSearchingTheWorkingDirectory()
+    {
+        Assert.Throws<ArgumentException>(() => WindowsTools.ResolveCommand(@"..\netsh.exe"));
+        if (!OperatingSystem.IsWindows()) return;
+        var root = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        foreach (var path in new[] { WindowsTools.Wsl, WindowsTools.PowerShell,
+                     WindowsTools.ResolveCommand("netsh.exe"), WindowsTools.ResolveCommand("schtasks.exe") })
+        {
+            Assert.True(Path.IsPathFullyQualified(path));
+            Assert.StartsWith(root + Path.DirectorySeparatorChar, path);
+        }
+    }
+
+    [Fact]
+    public async Task UnicodePunctuationRoundTripsAsPowerShellData()
+    {
+        const string value = @"C:\共享\O'Brien ‘Test’ “Folder” $name";
+        var expression = PowerShellProcess.StringExpression(value);
+        Assert.DoesNotContain("Brien", expression);
+        Assert.DoesNotContain("$name", expression);
+        if (!OperatingSystem.IsWindows()) return;
+        using var process = Process.Start(PowerShellProcess.CreateStartInfo($"[Console]::Write({expression})"))!;
+        process.StandardInput.Close();
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        Assert.True(process.ExitCode == 0, await error);
+        Assert.Equal(value, await output);
+    }
+
+    [Fact]
     public void ConfiguresUtf8AtBothEndsWithoutChangingSystemCodePage()
     {
         const string script = "[pscustomobject]@{Name='以太网';InterfaceAlias='本地连接'} | ConvertTo-Json -Compress";

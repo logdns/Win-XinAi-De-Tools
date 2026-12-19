@@ -29,11 +29,11 @@ The installer offers **desktop** and **Start Menu** shortcuts as independent opt
 
 Install identities, shortcuts and UI preferences are independent. Inspired by [Pulse](https://pulse.egoist.dev/), MyGo uses native Go controls, not a WebView. It includes a self-contained .NET system engine: no tiny standalone-binary claim. Dedicated feature pages automatically load real state and show searchable rule/connection lists, populated adapter settings, Hyper-V/SMB/WSL controls and individual HTTP URL actions. Advanced WSL tools have grouped forms; application login startup is not offered. **Both editions manage the same Windows configuration; avoid conflicting simultaneous changes.** See the [MyGo guide and differences](docs/MYGO.md).
 
-## v1.12.2 Fixes
+## v1.13.0 security update
 
-- Remove duplicate MyGo branding/title rows and the extra text window-control toolbar; keep the standard Windows title bar.
-- Click native X to choose Hide to tray, Exit application or default Cancel. Active operations remain protected; Exit cleans up the shared engine/HTTP service.
-- Preserve work-area sizing, installer launch/shortcut fixes and Chinese output. Both editions remain available in parallel.
+- Install the complete update for each edition you use. Both include .NET and ASP.NET Core 10.0.16. WinUI upgrades Windows App SDK and SkiaSharp. MyGo uses Go 1.27.5 and MyGo 0.11.1.
+- WinUI asks for confirmation before enabling passwordless SMB sharing. Both editions handle folder and switch names as data and use explicit Windows tool paths.
+- Open Windows Update from About (WinUI) or Settings & about (MyGo). Use the WSL page to update WSL. See the [security bulletin and upgrade steps](docs/SECURITY-UPDATES.md).
 
 ## Features
 

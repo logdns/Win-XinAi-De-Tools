@@ -52,7 +52,7 @@ public static class NetworkResetService
                 {
                     try
                     {
-                        var output = await RunAsync(SystemTool("netsh.exe"), command, TimeSpan.FromMinutes(2));
+                        var output = await RunAsync(WindowsTools.Netsh, command, TimeSpan.FromMinutes(2));
                         steps.Add(new NetworkResetStep(string.Join(' ', command.Take(3)), true, output));
                     }
                     catch (Exception ex) { steps.Add(new NetworkResetStep(string.Join(' ', command.Take(3)), false, ex.Message)); }
@@ -75,11 +75,8 @@ public static class NetworkResetService
         finally { Gate.Release(); }
     }
 
-    private static Task<string> PowerShellAsync(string script) => RunAsync(SystemTool(@"WindowsPowerShell\v1.0\powershell.exe"),
+    private static Task<string> PowerShellAsync(string script) => RunAsync(WindowsTools.PowerShell,
         new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script)) }, TimeSpan.FromMinutes(2));
-
-    private static string SystemTool(string relative) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),
-        Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess ? "Sysnative" : "System32", relative);
 
     private static async Task<string> RunAsync(string file, IEnumerable<string> arguments, TimeSpan timeout)
     {

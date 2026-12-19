@@ -96,7 +96,8 @@ public sealed class HyperVServiceTests
     public void QuotedNamesStayInALiteralAndExternalAdapterIsRevalidated()
     {
         var script = HyperVService.BuildCreateSwitchScript(new("O'Brien; $(whoami)", HyperVSwitchType.External, AdapterId, false));
-        Assert.Contains("$name='WinXinAi-O''Brien; $(whoami)'", script);
+        Assert.Contains(PowerShellProcess.StringExpression("WinXinAi-O'Brien; $(whoami)"), script);
+        Assert.DoesNotContain("$(whoami)", script);
         Assert.Contains("-Physical", script);
         Assert.Contains("$_.HardwareInterface -and -not $_.Virtual", script);
         Assert.Contains("IndexOfAny", script);

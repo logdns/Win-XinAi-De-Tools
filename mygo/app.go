@@ -13,7 +13,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-const version = "1.12.2"
+const version = "1.13.0"
 
 type preferences struct {
 	Language string `json:"language"`
@@ -300,6 +300,9 @@ func (a *application) settings(c *ui.Context) {
 	a.card(c, func() {
 		ui.Text(c, "Win-XinAi-De-Tools-MyGo "+version).FontSize(20).Bold()
 		ui.Text(c, "Built with MyGo").TextColor(c.Theme().Accent)
+		if ui.Button(c, a.tr("打开 Windows 更新", "Open Windows Update")).Clicked() {
+			c.OpenURL("ms-settings:windowsupdate")
+		}
 		ui.Select(c, &a.prefs.Language, []string{"zh-CN", "en-US"}).Label("Language / 语言").OnChange(a.savePreferences)
 		ui.Select(c, &a.prefs.Theme, []string{"System", "Light", "Dark"}).Label(a.tr("外观", "Appearance")).OnChange(a.savePreferences)
 		ui.Text(c, a.tr("Go 原生 GPU 界面 / 共享 .NET 服务引擎 / 独立设置 / MIT 许可。界面借鉴 Pulse 的克制分区与状态卡片，未复制其图标、截图或性能宣传。", "Go native GPU UI / shared .NET engine / independent preferences / MIT. Inspired by Pulse's calm sections and status cards; no Pulse icons, screenshots or performance claims are copied."))

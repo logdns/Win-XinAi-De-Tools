@@ -3,6 +3,14 @@
 仅列出近期功能变化。历史版本与下载见 [GitHub Releases](https://github.com/logdns/Win-XinAi-De-Tools/releases)。
 Recent feature changes are listed below; previous releases and downloads are available on GitHub.
 
+## v1.13.0 - 2026-12-19
+
+- WinUI 和 MyGo 全部发行架构迁移到 .NET 10 LTS，内置 10.0.16 运行时和 ASP.NET Core。两版提供 Windows 更新入口。
+- WinUI 更新 Windows App SDK 至 2.7.2，SkiaSharp 至 4.159.0。MyGo 更新到 v0.11.1，Go 升级至 1.27.5。
+- 共享服务使用明确的系统工具路径并隔离 PowerShell 中的用户文本。WinUI 增加无密码共享的默认取消确认，两版限制共享目标并减少链接跟随。
+- Move all five builds to serviced .NET 10 and ASP.NET Core, refresh WinUI and Go dependencies, add system update links, and harden privileged tool launches and Guest sharing. Check NuGet advisories during restore, scan Go sources and binaries, verify installer language integrity and validate self-contained payloads before publication.
+- [Security coverage and upgrade instructions](docs/SECURITY-UPDATES.md)
+
 ## v1.12.2 - 2026-10-17
 
 - Remove MyGo's duplicate sidebar branding, content title/Back header and text window-control toolbar. Keep the standard Windows title bar, native minimize/maximize/close and work-area/DPI sizing. Back remains available through Alt+Left.

@@ -140,7 +140,7 @@ public static class WslService
     public static void OpenExplorer(string name)
     {
         EnsureWindows();
-        var info = new ProcessStartInfo { FileName = "explorer.exe", UseShellExecute = true };
+        var info = new ProcessStartInfo { FileName = Path.Combine(WindowsTools.WindowsDirectory, "explorer.exe"), UseShellExecute = true };
         info.ArgumentList.Add($"\\\\wsl$\\{name}");
         Process.Start(info);
     }
@@ -148,7 +148,7 @@ public static class WslService
     public static void OpenVsCode(string name)
     {
         EnsureWindows();
-        var info = new ProcessStartInfo { FileName = "code", UseShellExecute = true };
+        var info = new ProcessStartInfo { FileName = WindowsTools.VsCode(), UseShellExecute = true };
         info.ArgumentList.Add("--remote");
         info.ArgumentList.Add($"wsl+{name}");
         Process.Start(info);
@@ -316,7 +316,7 @@ public static class WslService
 
     private static async Task<(int ExitCode, string Output, string Error)> RunWindowsCommandCaptureAsync(string fileName, params string[] arguments)
     {
-        var info = new ProcessStartInfo { FileName = fileName, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        var info = new ProcessStartInfo { FileName = WindowsTools.ResolveCommand(fileName), UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (var argument in arguments) info.ArgumentList.Add(argument);
         Process process;
         try { process = Process.Start(info) ?? throw new WslOperationException($"Could not start {fileName}."); }
@@ -378,7 +378,7 @@ public static class WslService
     }
 
     private static string BuildScheduledWslCommand(string distribution, string command)
-        => $"wsl.exe --distribution {QuoteWindowsArgument(distribution)} --exec sh -lc {QuoteWindowsArgument(command)}";
+        => $"{QuoteWindowsArgument(Path.Combine(WindowsTools.WindowsDirectory, "System32", "wsl.exe"))} --distribution {QuoteWindowsArgument(distribution)} --exec sh -lc {QuoteWindowsArgument(command)}";
 
     private static async Task<(int ExitCode, string Output, string Error)> RunAsync(params string[] arguments)
         => await RunWslProcessAsync(Encoding.Unicode, arguments);
@@ -452,7 +452,9 @@ public static class WslService
     private static string ResolveWslExecutable()
     {
         var helper = Environment.GetEnvironmentVariable("WINXINAI_WSL_HELPER");
-        return !string.IsNullOrWhiteSpace(helper) && File.Exists(helper) ? helper : "wsl.exe";
+        return !string.IsNullOrWhiteSpace(helper) && Path.IsPathFullyQualified(helper) &&
+            helper.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(helper)
+            ? helper : WindowsTools.Wsl;
     }
 
     internal static bool IsNotInstalledMessage(string? message)

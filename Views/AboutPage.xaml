@@ -15,6 +15,7 @@
                     <TextBlock Text="{StaticResource About_Version}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
                 </StackPanel>
             </controls:WrapPanel>
+            <HyperlinkButton Content="{StaticResource About_WindowsUpdate}" NavigateUri="ms-settings:windowsupdate" Padding="0"/>
             <toolkit:SettingsCard Header="{StaticResource About_Features}" Description="{StaticResource About_FeatureText}">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph=""/>

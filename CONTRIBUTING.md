@@ -5,9 +5,9 @@ Build and test on Windows. Keep user documentation focused on current behavior.
 ## Development Environment
 
 - Windows 10 version 1809 or later.
-- Visual Studio 2022 configured for .NET desktop and WinUI development.
+- Visual Studio 2026 configured for .NET desktop and WinUI development.
 - Windows SDK 10.0.19041.0 or newer.
-- .NET 8 SDK.
+- .NET 10 SDK.
 - Administrator access for firewall integration tests and manual feature testing.
 
 ## Build and test
@@ -60,4 +60,4 @@ By contributing, you agree that your contributions are provided under the MIT Li
 
 ## MyGo edition
 
-The native Go frontend and private shared .NET engine live in `mygo/` and `engine/`. Keep both edition versions synchronized. Use Go 1.27.2 or the pinned security-fixed version in the workflow; run `go test ./...`, `go vet ./...` and the pinned `govulncheck` command from `mygo/`. See [the complete build and capability boundaries](docs/MYGO.md). WinUI keeps x86/x64/ARM64; MyGo ships x64/ARM64. A release requires both matrices, both actual x64 installer/UI checks and native ARM64 MyGo execution/installation. Preserve the busy-close guard and verify initial window work-area fit, native title-bar controls and on-demand close choices (Cancel default; explicit Exit cleans up). New system-command output must have an explicit encoding contract; do not change global code pages to fix per-process text. Do not execute real network resets in CI; use parser and mocked-cmdlet contracts plus disposable local Windows acceptance.
+The native Go frontend and private shared .NET engine live in `mygo/` and `engine/`. Keep both edition versions synchronized. Use Go 1.27.5 or the pinned security-fixed version in the workflow; run `go test ./...`, `go vet ./...` and the pinned `govulncheck` command from `mygo/`. See [the complete build and capability boundaries](docs/MYGO.md). WinUI keeps x86/x64/ARM64; MyGo ships x64/ARM64. A release requires both matrices, both actual x64 installer/UI checks and native ARM64 MyGo execution/installation. Preserve the busy-close guard and verify initial window work-area fit, native title-bar controls and on-demand close choices (Cancel default; explicit Exit cleans up). New system-command output must have an explicit encoding contract; do not change global code pages to fix per-process text. Do not execute real network resets in CI; use parser and mocked-cmdlet contracts plus disposable local Windows acceptance.

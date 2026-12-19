@@ -5,13 +5,18 @@ namespace PortManager.Services;
 
 internal static class PowerShellProcess
 {
+    // Transport user text as data, including PowerShell's Unicode quote delimiters.
+    internal static string StringExpression(string value)
+    {
+        var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(value));
+        return $"[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('{encoded}'))";
+    }
+
     internal static ProcessStartInfo CreateStartInfo(string script)
     {
-        var system = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        var directory = Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess ? "Sysnative" : "System32";
         var info = new ProcessStartInfo
         {
-            FileName = Path.Combine(system, directory, "WindowsPowerShell", "v1.0", "powershell.exe"),
+            FileName = WindowsTools.PowerShell,
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardInput = true,

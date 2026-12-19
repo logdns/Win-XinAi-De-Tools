@@ -96,6 +96,24 @@ func TestDraftRetentionAndBackHistory(t *testing.T) {
 	}
 }
 
+func TestWindowsUpdateOpensSettingsOnlyOnClick(t *testing.T) {
+	for _, language := range []string{"zh-CN", "en-US"} {
+		a := testApplication(t)
+		a.prefs.Language = language
+		a.page = "settings"
+		tt := ui.NewTester(a.view, 464, 601)
+		if len(tt.OpenedURLs()) != 0 {
+			t.Fatal("unexpected external navigation on page load")
+		}
+		if err := tt.Click(a.tr("打开 Windows 更新", "Open Windows Update")); err != nil {
+			t.Fatal(err)
+		}
+		if urls := tt.OpenedURLs(); len(urls) != 1 || urls[0] != "ms-settings:windowsupdate" {
+			t.Fatalf("unexpected Windows Update destination: %v", urls)
+		}
+	}
+}
+
 func TestPreferencesAreSeparateFromWinUI(t *testing.T) {
 	a := testApplication(t)
 	a.fixture = false

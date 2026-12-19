@@ -12,7 +12,7 @@ WSL 页面是调用 Windows `wsl.exe` 的独立原生 WinUI 实现，本项目�
 
 ## SkiaSharp and Skia
 
-The dashboard chart uses SkiaSharp 3.119.4 and SkiaSharp.NativeAssets.Win32 3.119.4. SkiaSharp is MIT licensed; Skia and its bundled components retain their respective licenses. Unmodified upstream license and third-party notice files from the native NuGet package are included in [licenses/](licenses/) and copied into portable and installer distributions.
+The dashboard chart uses SkiaSharp 4.159.0 and SkiaSharp.NativeAssets.Win32 4.159.0. SkiaSharp is MIT licensed; Skia and its bundled components retain their respective licenses. Unmodified upstream license and third-party notice files from the native NuGet package are included in [licenses/](licenses/) and copied into portable and installer distributions.
 
 概览图使用 SkiaSharp 与 Windows 原生库。上游许可和第三方声明原文保存在 `licenses/`，并随免安装及安装包分发。
 
@@ -23,7 +23,7 @@ The temporary HTTP server uses the Microsoft ASP.NET Core shared framework (Kest
 ## MyGo edition and Go modules
 
 Win-XinAi-De-Tools-MyGo uses egoist/MyGo (MIT), pinned to
-`v0.5.6-0.20261016201914-e529e1a86f63`. MyGo uses purego, go-text/typesetting,
+`v0.11.1`. MyGo uses purego, go-text/typesetting,
 `golang.org/x/image` and `golang.org/x/text`; the Windows resource build tool uses
 tc-hib/winres and nfnt/resize. Exact versions, unmodified upstream license,
 notice and patent texts, and the Go runtime license are collected in the MyGo

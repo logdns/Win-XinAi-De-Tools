@@ -7,15 +7,15 @@ import sys
 
 destination = Path(sys.argv[1]).resolve() / "licenses" / "go"
 destination.mkdir(parents=True, exist_ok=True)
-subprocess.run(["go", "mod", "download", "all"], check=True)
-data = subprocess.check_output(["go", "list", "-m", "-json", "all"], text=True)
-decoder = json.JSONDecoder()
+# Include every module used by the Windows frontend and resource generator.
+# The SDK's unrelated CLI and optional plugins have separate dependency graphs.
+data = subprocess.check_output([
+    "go", "list", "-deps", "-tags=mygo_noinspector",
+    "-f", "{{with .Module}}{{if not .Main}}{{.Path}}{{end}}{{end}}", ".", "./cmd/resources",
+], text=True)
 modules = []
-while data.strip():
-    module, end = decoder.raw_decode(data.lstrip())
-    data = data.lstrip()[end:]
-    if module.get("Main"):
-        continue
+for name in sorted(set(data.split())):
+    module = json.loads(subprocess.check_output(["go", "list", "-m", "-json", name], text=True))
     root = Path(module["Dir"])
     files = [path for path in root.iterdir() if path.is_file() and path.name.upper().startswith(("LICENSE", "COPYING", "NOTICE", "PATENTS"))]
     if not files:

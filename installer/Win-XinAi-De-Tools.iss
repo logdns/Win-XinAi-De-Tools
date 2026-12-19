@@ -5,7 +5,7 @@
   #error BuildArch is required
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.12.2"
+  #define AppVersion "1.13.0"
 #endif
 
 [Setup]

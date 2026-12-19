@@ -1,6 +1,6 @@
 # Win-XinAi-De-Tools-MyGo
 
-**Built with MyGo · v1.12.2**
+**Built with MyGo · v1.13.0**
 
 [简体中文](#中文) | [English](#english)
 
@@ -11,7 +11,7 @@
 ### 安装与并行使用
 
 - Windows 10 1809+；提供 **x64、ARM64** 的 ZIP 和 EXE，不提供 MyGo x86。原 WinUI 版继续提供 x86/x64/ARM64。
-- 使用完整软件包，以管理员身份运行 `Win-XinAi-De-Tools-MyGo.exe`。不要单独复制 EXE：`engine/` 是必须保留的自包含 .NET 8 系统服务引擎，无需另装 .NET。
+- 使用完整软件包，以管理员身份运行 `Win-XinAi-De-Tools-MyGo.exe`。不要单独复制 EXE：`engine/` 是必须保留的自包含 .NET 10 系统服务引擎，无需另装 .NET。
 - 安装目录、AppId、桌面/开始菜单快捷方式与原版独立。两个快捷方式选项默认均勾选，安装完成后的“立即启动”单独选择；取消立即启动不会丢失入口。
 - 界面设置：`%LOCALAPPDATA%\Win-XinAi-De-Tools-MyGo\preferences.json`；启动日志在同目录 `startup.log`。卸载/重装不会删除原版入口。
 - **系统配置不是两份**：两版管理同一台电脑的网络、防火墙、Hyper-V、WSL、SMB；审计日志与网络备份共用原版数据目录。不要同时进行冲突的系统修改。两版 HTTP 服务不能占用同一端口。
@@ -35,7 +35,7 @@ v1.12.0 修复了旧版主要以“选择操作＋执行＋JSON”呈现的问�
 
 ### 构建与验证
 
-MyGo 正式发布移除原生开发者检查器、关闭窗口 DevTools，并校验 MyGo SDK 与引擎/界面版本一致。MyGo 固定为 `v0.5.6-0.20261016201914-e529e1a86f63`，使用 Go 1.27.2 和 .NET 8 SDK。在 Windows 仓库根目录示例：
+MyGo 正式发布移除原生开发者检查器、关闭窗口 DevTools，并校验 MyGo SDK 与引擎/界面版本一致。MyGo 固定为 `v0.11.1`，使用 Go 1.27.5 和 .NET 10 SDK。在 Windows 仓库根目录示例：
 
 ```powershell
 dotnet publish engine/Win-XinAi-De-Tools.Engine.csproj -c Release -r win-x64 --self-contained true -o artifacts/mygo-portable/win-x64/engine
@@ -44,7 +44,7 @@ go test -tags=mygo_noinspector ./...
 go vet -tags=mygo_noinspector ./...
 go run ./cmd/resources -arch amd64
 $env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
-go build -tags=mygo_noinspector -trimpath -ldflags='-s -w -H=windowsgui -X github.com/egoist/mygo.production=1 -X github.com/egoist/mygo.packageIdentifier=com.logdns.winxinai.mygo -X github.com/egoist/mygo.packageName=Win-XinAi-De-Tools-MyGo -X github.com/egoist/mygo.packageVersion=1.12.2' -o ../artifacts/mygo-portable/win-x64/Win-XinAi-De-Tools-MyGo.exe .
+go build -tags=mygo_noinspector -trimpath -ldflags='-s -w -H=windowsgui -X github.com/egoist/mygo.production=1 -X github.com/egoist/mygo.packageIdentifier=com.logdns.winxinai.mygo -X github.com/egoist/mygo.packageName=Win-XinAi-De-Tools-MyGo -X github.com/egoist/mygo.packageVersion=1.13.0' -o ../artifacts/mygo-portable/win-x64/Win-XinAi-De-Tools-MyGo.exe .
 cd ..
 Copy-Item Assets artifacts/mygo-portable/win-x64/Assets -Recurse
 ```

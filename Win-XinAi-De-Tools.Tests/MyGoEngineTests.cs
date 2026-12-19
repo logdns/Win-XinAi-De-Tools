@@ -29,7 +29,7 @@ public sealed class MyGoEngineTests
     {
         await using var engine = new Dispatcher();
         var health = await engine.ExecuteAsync(new Request(1, "health", default));
-        Assert.Contains("1.12.2", JsonSerializer.Serialize(health));
+        Assert.Contains("1.13.0", JsonSerializer.Serialize(health));
         await engine.ExecuteAsync(new Request(2, "shutdown", default));
     }
 

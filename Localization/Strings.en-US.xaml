@@ -296,11 +296,12 @@
     <x:String x:Key="About_Description">Native Windows network, firewall, and WSL management utility</x:String>
     <x:String x:Key="About_CopyrightPrefix">Fengge Network -</x:String>
     <x:String x:Key="About_Website">xinai.de</x:String>
-    <x:String x:Key="About_Version">Version 1.12.2</x:String>
+    <x:String x:Key="About_Version">Version 1.13.0</x:String>
+    <x:String x:Key="About_WindowsUpdate">Open Windows Update</x:String>
     <x:String x:Key="About_Features">Features</x:String>
     <x:String x:Key="About_FeatureText">Manage Windows network settings, firewall rules, SMB sharing, and WSL distributions from one native WinUI application.</x:String>
     <x:String x:Key="About_Frameworks">Frameworks</x:String>
-    <x:String x:Key="About_FrameworkText">Microsoft WinUI 3 · Windows Community Toolkit · SkiaSharp · .NET 8 · optional Rust and Go WSL bridges</x:String>
+    <x:String x:Key="About_FrameworkText">Microsoft WinUI 3 · Windows Community Toolkit · SkiaSharp · .NET 10 · optional Rust and Go WSL bridges</x:String>
     <x:String x:Key="About_Admin">Administrator access</x:String>
     <x:String x:Key="About_AdminText">Changing Windows Firewall rules requires administrator privileges.</x:String>
     <x:String x:Key="Theme_Header">Appearance</x:String>

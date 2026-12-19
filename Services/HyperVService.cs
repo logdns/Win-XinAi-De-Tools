@@ -79,7 +79,7 @@ public static class HyperVService
         if (!Enum.IsDefined(request.Type)) throw new ArgumentException("Unsupported switch type.");
         if (request.Type == HyperVSwitchType.External && request.PhysicalAdapterId == Guid.Empty)
             throw new ArgumentException("Select a physical adapter for the external switch.");
-        var script = Preamble + $"$name='{Quote(name)}'; if(@(Get-VMSwitch | Where-Object {{$_.Name -eq $name}}).Count -gt 0){{throw 'A switch with this name already exists.'}}; ";
+        var script = Preamble + $"$name={PowerShellProcess.StringExpression(name)}; if(@(Get-VMSwitch | Where-Object {{$_.Name -eq $name}}).Count -gt 0){{throw 'A switch with this name already exists.'}}; ";
         if (request.Type != HyperVSwitchType.External)
             return script + $"New-VMSwitch -Name $name -SwitchType {request.Type} | Out-Null; ";
         // Resolve the physical NIC again immediately before mutation; -NetAdapterName accepts wildcards.
@@ -108,8 +108,6 @@ public static class HyperVService
 
     public static Task RemoveSwitchAsync(Guid id) => RunMutationAsync(BuildRemoveSwitchScript(id));
 
-    private static string Quote(string value) => value.Replace("'", "''", StringComparison.Ordinal);
-
     private static async Task RunMutationAsync(string script)
     {
         await OperationGate.WaitAsync();
@@ -120,15 +118,11 @@ public static class HyperVService
     private static async Task<T> RunAsync<T>(string script, bool parseOutput = true, TimeSpan? timeoutDuration = null)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Hyper-V configuration is available only on Windows.");
-        // Use the inbox executable, not a PATH-resolved replacement. Sysnative is needed from x86 on x64.
-        var system = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        var directory = Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess ? "Sysnative" : "System32";
-        var executable = Path.Combine(system, directory, "WindowsPowerShell", "v1.0", "powershell.exe");
         using var process = new Process
         {
             StartInfo = new ProcessStartInfo
             {
-                FileName = executable, UseShellExecute = false, CreateNoWindow = true,
+                FileName = WindowsTools.PowerShell, UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true, RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
