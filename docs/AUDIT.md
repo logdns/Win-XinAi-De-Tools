@@ -1,7 +1,27 @@
 # Current audit and validation / 当前审计与验证
 
-当前发布版本：**1.12.2**。Windows 候选和正式发布验证均通过；历史版本记录保留。本页区分新增功能的源码审查、候选验证与发布下载校验。
+安全更新 **1.13.0**。历史版本记录保留。本页区分源码审查、候选验证与发布下载校验。
 This page summarizes the current implementation and completed validation.
+
+## 1.13.0 security servicing / 安全补丁专项审计
+
+2026-12-19. [Upgrade instructions, OS servicing references and CVE index](SECURITY-UPDATES.md). Both editions run with administrator rights. This review covers the shipped dependency graphs, self-contained runtimes, changed command and SMB boundaries, and the release pipeline.
+
+- Inspected the five v1.12.2 portable runtime configurations. Each carried .NET and ASP.NET Core 8.0.31. The .NET 8 support window ended 2026-11-10. Both projects now target .NET 10 LTS. Shipping a self-contained runtime requires updating each copy, even on a fully serviced Windows host.
+- Scanned the two v1.12.2 MyGo executables with `govulncheck -mode=binary`. Both matched the same eight Go standard library advisories listed in the security guide. Symbol presence does not establish reachable exploitation. Rebuilt with Go 1.27.5. Local source scans, both Windows cross-compiled binary scans, Go race tests and vet passed. The optional Go bridge was scanned separately. The Rust bridge has no external Cargo dependencies. Neither optional bridge is shipped.
+- Reviewed NuGet direct and transitive dependencies for the app, engine and tests. No vulnerable packages were reported for the upgraded graphs. Restore fails on NU1900-NU1905 including audit data failures. Repository Dependabot alerts were unavailable (disabled), so no conclusion relies on that service. Compared October to December MSRC product records for selected Windows client components and WSL. The 188 distinct host advisories are a triage index, not findings against a particular machine.
+- System tool selection avoids working-directory searches in the shared services. PowerShell receives switch and share strings as encoded data. Tests cover Unicode punctuation and exact Windows tool resolution. WinUI requires explicit approval of the selected Guest folder with Cancel as default. Root, UNC and reparse-point ancestry checks reduce unsafe sharing. Concurrent file changes remain possible. Guest sharing changes host-wide security and removing a share does not undo inherited NTFS permissions.
+- Actions use commit pins, verify the installer language checksum and scan the shipped Go binaries. The package verifier checks self-contained runtime versions before publishing. Checksums alone do not authenticate a publisher. The Windows runner's Inno Setup 6.7.1 compiler and the SkiaSharp compatibility API (CS0618 on chart path construction) remain maintenance items.
+- Scope excludes penetration testing, a local Windows inventory, real Guest activation, network reset, Hyper-V changes and reboot recovery. Confirm host updates, physical devices, mixed DPI, secure-desktop UAC and accessibility separately.
+
+## Verified 1.13.0 candidate / 候选验证
+
+[Windows candidate](https://github.com/logdns/Win-XinAi-De-Tools/actions/runs/50432378228) at `e046158ccc7de8077aba0fe70f62be50a1f78424` and [supplementary installer checks](https://github.com/logdns/Win-XinAi-De-Tools/actions/runs/50433159723) passed, 2026-12-19.
+
+- 156 .NET tests on Windows x64 and native ARM64, two opt-in x64 Windows Firewall tests, 39 Go test functions, 421 bilingual resources, 13 installer contracts and the native helper builds passed.
+- WinUI covered 180 combinations. MyGo on x64 and native ARM64 exercised 144 combinations, 20 additional scrolled captures, localized close choices and read-only engine probes. Reviewed the actual x64 Windows Update entry, WinUI dashboard and MyGo close dialog.
+- Both x64 editions passed launch, installer and side-by-side checks. The additional run exercised WinUI x86 on x64 and both ARM64 installers on native Windows ARM64, including wizard Finish, Start Menu, shortcut choices, reinstall and uninstall.
+- Downloaded the ten candidate files and checked package contracts with a locally generated inventory. The five ZIPs carry .NET and ASP.NET Core 10.0.16. Candidate checks are distinct from verifying downloads against the published SHA256SUMS.txt.
 
 ## Verified release 1.12.2 / 简化界面与关闭选择发布
 
