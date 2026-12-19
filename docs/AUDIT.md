@@ -1,7 +1,16 @@
 # Current audit and validation / 当前审计与验证
 
-安全更新 **1.13.0**。历史版本记录保留。本页区分源码审查、候选验证与发布下载校验。
+当前发布版本 **1.13.0**。历史版本记录保留。本页区分源码审查、候选验证与发布下载校验。
 This page summarizes the current implementation and completed validation.
+
+## Verified release 1.13.0 / 正式发布
+
+[Release](https://github.com/logdns/Win-XinAi-De-Tools/releases/tag/v1.13.0) · [Tag workflow](https://github.com/logdns/Win-XinAi-De-Tools/actions/runs/50433689419) · [Additional installer validation](https://github.com/logdns/Win-XinAi-De-Tools/actions/runs/50434410347) · 2026-12-19
+
+- Tag `v1.13.0` points to `6950039f0bdd55c4394cccdfb4bc6271e1b10db2`. No previous release was overwritten. Older installed and portable copies need to be upgraded individually.
+- The release passed all 13 jobs including pre-publication verification. Windows x64 and native ARM64 each passed 156 .NET tests. The two opt-in firewall integration cases passed on x64. NuGet and Go checks passed. WinUI exercised 180 UI combinations and MyGo covered 144 plus 20 scrolled captures on each architecture. Both READMEs use actual tag screenshots including the new update entry.
+- Both x64 installers passed their lifecycle and coexistence checks. A separate run against the same tag artifacts passed the WinUI x86 installer on x64 Windows and both ARM64 installers on native ARM64 Windows. These included real wizard launch, shortcuts, reinstall and uninstall.
+- Downloaded all 11 non-empty assets of the latest stable release and matched each GitHub SHA-256 digest. `python3 scripts/verify-release.py artifacts/release-v1.13.0 1.13.0` verified all ten payloads against SHA256SUMS.txt and all five ZIPs for CRC, PE architecture, elevation manifests, runtime versions, notices and documentation. Both published MyGo executables returned no vulnerabilities from `govulncheck -mode=binary`.
 
 ## 1.13.0 security servicing / 安全补丁专项审计
 
